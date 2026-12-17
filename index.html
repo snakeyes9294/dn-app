@@ -273,7 +273,7 @@ h1,h2,h3{margin:0;line-height:1.05;font-weight:800}
       </div>
     </div>
     <div class="panel"><h3>Joueurs <span id="lb-n" style="color:var(--mut)"></span></h3><div class="plist" id="lb-pl"></div></div>
-    <div class="panel"><h3>Inviter</h3><div class="linkbox" id="lb-link"></div>
+    <div class="panel"><h3>Inviter</h3><p class="note" style="margin:0 0 8px">Le plus simple : donne le code <b class="code" id="lb-code2"></b>. L'autre joueur ouvre le jeu, va dans <b>En ligne</b> et tape ce code.</p><div class="linkbox" id="lb-link"></div>
       <div class="btnrow"><button id="lb-copy">Copier le lien</button><button id="lb-share" class="hidden">Partager</button></div></div>
     <button class="go" id="lb-go">Lancer la partie</button>
     <p class="note" id="lb-wait"></p>
@@ -768,7 +768,7 @@ function netRoom(R){
 }
 function renderLobby(R){
   const host=R.host===NET.uid,ord=R.order||[];
-  $('lb-code').textContent=NET.code;$('lb-title').textContent=R.mode==='party'?TX.party:'Duel';
+  $('lb-code').textContent=NET.code;$('lb-code2').textContent=NET.code;$('lb-title').textContent=R.mode==='party'?TX.party:'Duel';
   $('lb-vars').classList.toggle('hidden',R.mode!=='party');
   document.querySelectorAll('[data-lvar]').forEach(b=>{b.classList.toggle('sel',b.dataset.lvar===R.variant);b.disabled=!host});
   $('lb-n').textContent=ord.length+' / 4';
@@ -866,7 +866,9 @@ async function photoSources(){
   return srcs.map(()=>'');
 }
 photoSources().then(list=>{
-  if(!list){$('loading').remove();if(NET.badLink)$('gate-p').textContent='Ce lien d\'invitation n\'est plus valable : il a déjà été utilisé ou il a été retiré. Demande un nouveau lien à la personne qui t\'a invité.';$('gate').classList.add('on');return}
+  if(!list){$('loading').remove();const sq=new URLSearchParams(location.search).get('salon');
+    if(sq&&/^[A-Za-z]{4}$/.test(sq))$('gate-p').innerHTML='Tu as déjà le jeu ? Ouvre-le <b>depuis son icône</b> (ou là où tu l\'as ouvert la première fois), va dans <b>En ligne</b> et entre le code du salon :<br><span class="code" style="font-size:34px;font-weight:800">'+esc(sq.toUpperCase())+'</span><br><small>Sur iPhone, Safari et l\'icône du jeu ne partagent pas ton accès.</small>';
+    if(NET.badLink)$('gate-p').textContent='Ce lien d\'invitation n\'est plus valable : il a déjà été utilisé ou il a été retiré. Demande un nouveau lien à la personne qui t\'a invité.';$('gate').classList.add('on');return}
   return Promise.all(list.map(loadImg)).then(ims=>{
   ims.forEach(im=>{if(!im){im=document.createElement('canvas');im.width=im.height=8}SETS.photo.img.push(im);SETS.photo.shape.push(makeShape(im))});
   applyTX();$('loading').remove();audioApply();showProfile();home();
