@@ -880,12 +880,12 @@ async function advLoad(){
   else{try{const r=await fetch('aventure/names.json');if(r.ok){out.names=await r.json();for(let i=1;i<=8;i++){const im=await loadImg('aventure/heads/h'+i+'.png');if(im)imgs['h'+i]=im}}}catch(e){}}
   return advData=out;
 }
-function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv.js?v=1';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv.js?v=2';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function openAdventure(){
   audioInit();toast('Chargement…',1500);
   try{await advScript();const d=await advLoad();
     window.advExit=()=>{home()};
-    ADV.open({heads:d.heads,names:d.names||{},photos:SETS.photo.img.filter(i=>i&&i.width>8)})}
+    ADV.open({heads:d.heads,names:d.names||{},photos:SETS.photo.img.map(i=>i&&i.width>8?i:null)})}
   catch(e){console.warn(e);toast('Impossible de charger l\'aventure')}
 }
 function applyTX(){$('t-party').textContent=TX.party;$('t-tag').textContent=TX.tag;$('t-txt').textContent=TX.txt;$('t-adv').textContent=TX.adv}
