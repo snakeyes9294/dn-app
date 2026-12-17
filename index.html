@@ -746,8 +746,22 @@ async function netJoin(code){
 function netEnter(code){
   if(NET.unsub)NET.unsub();NET.code=code;NET.R=null;NET.endShown=null;
   try{history.replaceState(null,'',location.pathname+'?salon='+code)}catch(e){}
-  NET.unsub=FB.onSnapshot(roomRef(code),d=>netRoom(d.exists()?d.data():null),e=>{console.warn(e);toast('Connexion perdue')});
+  netListen(code);
 }
+// Écoute du salon : si l'écoute se coupe (réseau, téléphone en veille), on la relance et on recharge l'état du salon.
+function netListen(code){
+  if(NET.unsub)NET.unsub();
+  NET.unsub=FB.onSnapshot(roomRef(code),d=>{NET.seen=Date.now();netRoom(d.exists()?d.data():null)},e=>{console.warn(e);NET.unsub=null;if(NET.code===code){toast('Reconnexion…');setTimeout(()=>{if(NET.code===code){netListen(code);netResync()}},1500)}});
+}
+async function netResync(){
+  const code=NET.code;if(!code)return;
+  try{const d=await FB.getDoc(roomRef(code));if(NET.code===code&&d.exists())netRoom(d.data())}catch(e){}
+}
+if(window.FB_EMU)window.__T={get GM(){return GM},NET,common,getLayout};// tests locaux seulement
+function netWake(){if(!NET.code||document.hidden)return;netListen(NET.code);netResync()}
+document.addEventListener('visibilitychange',netWake);addEventListener('online',netWake);addEventListener('pageshow',netWake);
+// filet de sécurité pendant une partie en ligne : vérifie l'état du salon toutes les 3 s
+setInterval(()=>{if(NET.code&&GM&&GM.online&&!document.hidden)netResync()},3000);
 async function netLeave(){
   const code=NET.code;if(!code)return;if(NET.unsub)NET.unsub();NET.unsub=null;NET.code=null;NET.R=null;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -809,6 +823,7 @@ function renderStrip(R){
 }
 function netApply(R){
   const g=R.g,G=GM,P=G.players[0],top=myTop(g);
+  if(g.k<G.k)return;
   const midChanged=G.center!==g.center,meChanged=P.stack[0]!==top;
   G.center=g.center;P.stack=top==null?[]:[top];
   if(g.k>G.k){G.k=g.k;const L=g.last;if(L){if(L.u===NET.uid){sfx('ding');const pl=document.createElement('div');pl.className='plus';pl.textContent='+1';P.v.el.parentNode.appendChild(pl);setTimeout(()=>pl.remove(),700)}
@@ -825,14 +840,14 @@ function netTap(v,e){
   if(h.s!==common(top,G.center)){sfx('buzz');G.lock=performance.now()+1000;[P.v.el,G.vMid.el].forEach(el=>{el.classList.add('lock','shake');setTimeout(()=>el.classList.remove('lock','shake'),1000)});return}
   ring(v,h.p);const gid=G.gid,s=h.s;
   FB.runTransaction(NET.db,async tx=>{const d=await tx.get(roomRef(NET.code));if(!d.exists())return false;const R=d.data(),g=R.g;
-    if(R.status!=='playing'||!g||g.id!==gid)return false;const st=g.stacks[NET.uid];if(!st||!st.length)return false;
-    if(common(st[st.length-1],g.center)!==s)return false;
+    if(R.status!=='playing'||!g||g.id!==gid)return R;const st=g.stacks[NET.uid];if(!st||!st.length)return R;
+    if(common(st[st.length-1],g.center)!==s)return R;
     const up={'g.k':g.k+1,'g.last':{u:NET.uid,s,k:g.k+1}};
     if(R.variant==='pioche'){const pile=g.pile.slice(),ns=st.concat([g.center]),c=pile.length?pile.pop():null;
       up['g.stacks.'+NET.uid]=ns;up['g.pile']=pile;up['g.center']=c;if(c==null)up.status='done'}
     else{const ns=st.slice(0,-1);up['g.center']=st[st.length-1];up['g.stacks.'+NET.uid]=ns;if(!ns.length){up.status='done';up['g.winner']=NET.uid}}
     tx.update(roomRef(NET.code),up);return true})
-  .then(ok=>{if(!ok&&GM===G)toast('Trop tard !')}).catch(e=>{console.warn(e);toast('Connexion lente… ('+errCode(e)+')',4000)});
+  .then(ok=>{if(ok!==true&&GM===G){toast('Trop tard !');if(ok&&ok.players)netRoom(ok);else netResync()}}).catch(e=>{console.warn(e);toast('Connexion lente… ('+errCode(e)+')',4000)});
 }
 function netEnd(R){
   const g=R.g,G=GM;if(G)G.run=false;music('menu',72);
