@@ -310,7 +310,7 @@ const $=i=>document.getElementById(i);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('dn-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dn-'+k,JSON.stringify(v))}catch(e){}}};
-let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+let toastT;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2200)}
 
 /* ---------- paquet : plan projectif d'ordre 7 (57 cartes × 8 symboles) ---------- */
 const N=7,DECK=[];
@@ -684,6 +684,7 @@ function netInit(){
     catch(e){console.warn('Firebase',e);return false}})();
 }
 const roomRef=c=>FB.doc(NET.db,'rooms',c);
+const errCode=e=>String((e&&(e.code||e.name||e.message))||'?').replace(/^firestore\//,'').slice(0,40);
 // Vérifie que cet appareil est membre ; sinon, utilise le lien d'invitation (#i=… ou #o=…) une seule fois.
 async function access(){
   const F=FB,mref=F.doc(NET.db,'members',NET.uid);
@@ -724,7 +725,7 @@ async function netCreate(mode,variant){
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let code;
   try{for(let i=0;i<8;i++){code=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('');if(!(await FB.getDoc(roomRef(code))).exists())break}
     await FB.setDoc(roomRef(code),{mode,set:mode==='party'?'photo':'emoji',variant:mode==='party'?variant:'pioche',host:NET.uid,status:'lobby',players:{[NET.uid]:await meEntry()},order:[NET.uid],made:Date.now()});
-    netEnter(code)}catch(e){console.warn(e);toast('Impossible de créer le salon')}
+    netEnter(code)}catch(e){console.warn(e);toast('Impossible de créer le salon ('+errCode(e)+')',6000)}
 }
 async function netJoin(code){
   code=(code||'').trim().toUpperCase();if(code.length!==4){toast('Le code fait 4 lettres');return}
@@ -734,7 +735,13 @@ async function netJoin(code){
       if(R.players&&R.players[NET.uid]){tx.update(roomRef(code),{['players.'+NET.uid]:{...me,t:R.players[NET.uid].t}});return''}
       if(R.status!=='lobby')return'La partie a déjà commencé';if((R.order||[]).length>=4)return'Le salon est complet (4 joueurs)';
       tx.update(roomRef(code),{['players.'+NET.uid]:me,order:[...(R.order||[]),NET.uid]});return''});
-    if(err){toast(err);return}netEnter(code)}catch(e){console.warn(e);toast('Impossible de rejoindre')}
+    if(err){toast(err);return}netEnter(code)}
+  catch(e){console.warn('join tx',e);
+    // Solution de secours sans transaction
+    try{const d=await FB.getDoc(roomRef(code));if(!d.exists()){toast('Salon introuvable');return}const R=d.data();
+      if(!(R.players&&R.players[NET.uid])){if(R.status!=='lobby'){toast('La partie a déjà commencé');return}if((R.order||[]).length>=4){toast('Le salon est complet (4 joueurs)');return}}
+      await FB.updateDoc(roomRef(code),{['players.'+NET.uid]:me,order:FB.arrayUnion(NET.uid)});netEnter(code)}
+    catch(e2){console.warn('join',e2);toast('Impossible de rejoindre ('+errCode(e)+' / '+errCode(e2)+')',6000)}}
 }
 function netEnter(code){
   if(NET.unsub)NET.unsub();NET.code=code;NET.R=null;NET.endShown=null;
@@ -825,7 +832,7 @@ function netTap(v,e){
       up['g.stacks.'+NET.uid]=ns;up['g.pile']=pile;up['g.center']=c;if(c==null)up.status='done'}
     else{const ns=st.slice(0,-1);up['g.center']=st[st.length-1];up['g.stacks.'+NET.uid]=ns;if(!ns.length){up.status='done';up['g.winner']=NET.uid}}
     tx.update(roomRef(NET.code),up);return true})
-  .then(ok=>{if(!ok&&GM===G)toast('Trop tard !')}).catch(e=>{console.warn(e);toast('Connexion lente…')});
+  .then(ok=>{if(!ok&&GM===G)toast('Trop tard !')}).catch(e=>{console.warn(e);toast('Connexion lente… ('+errCode(e)+')',4000)});
 }
 function netEnd(R){
   const g=R.g,G=GM;if(G)G.run=false;music('menu',72);
