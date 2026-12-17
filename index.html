@@ -222,7 +222,7 @@ h1,h2,h3{margin:0;line-height:1.05;font-weight:800}
         <button class="tile" data-mode="chrono"><span class="mini"><svg viewBox="0 0 24 24" fill="none" stroke="#6b2fb0" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><h3>Chrono</h3><p>60 secondes, un maximum de paires.</p><span class="tag" id="rec-chrono">Solo</span></button>
         <button class="tile" data-mode="course"><span class="mini"><svg viewBox="0 0 24 24" fill="none" stroke="#6b2fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><h3>Course</h3><p>30 cartes, le plus vite possible.</p><span class="tag" id="rec-course">Solo</span></button>
         <button class="tile" data-mode="duel"><span class="mini"><svg viewBox="0 0 24 24" fill="none" stroke="#6b2fb0" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M3 20c0-3 2-5 5-5M21 4c0 3-2 5-5 5"/></svg></span><h3>Duel</h3><p>Même écran ou en ligne.</p><span class="tag">2 à 4 joueurs</span></button>
-        <button class="tile locked" data-mode="aventure"><span class="mini"><svg viewBox="0 0 24 24" fill="none" stroke="#6b2fb0" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 id="t-adv"></h3><p>Un projet à venir.</p><span class="tag">Bientôt</span></button>
+        <button class="tile" data-mode="aventure"><span class="mini"><svg viewBox="0 0 24 24" fill="none" stroke="#6b2fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20v-6l4-3 4 3v6"/><path d="M13 20v-9l4-3 3 2v10"/><circle cx="17" cy="4" r="1.5"/></svg></span><h3 id="t-adv"></h3><p>Plateforme et aventure : 8 mondes, des boss, des montures.</p><span class="tag">Nouveau</span></button>
       </div>
     </div>
     <div class="social">
@@ -519,7 +519,7 @@ $('su-go').addEventListener('click',()=>{
 });
 document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>{
   const m=t.dataset.mode;
-  if(m==='aventure'){sfx('lock');toast(TX.adv+' arrive bientôt');return}
+  if(m==='aventure'){sfx('pop');openAdventure();return}
   sfx('pop');
   if(m==='party'||m==='duel')openSetup(m);
   else start({mode:m,set:'emoji',players:[{name:profile.name||'Toi',avatar:profile.avatar,color:'#ff5fa2'}]});
@@ -854,6 +854,25 @@ function netEnd(R){
 EMO.forEach(e=>{const c=emojiCanvas(e);SETS.emoji.img.push(c);SETS.emoji.shape.push(makeShape(c))});
 const srcs=Array.from({length:57},(_,i)=>'photos/p'+String(i+1).padStart(2,'0')+'.webp');
 const loadImg=s=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=s});
+// Aventure : le moteur est dans adv.js ; les visages et les noms des héros sont lus dans la base privée (membres seulement).
+let advData=null;
+async function advLoad(){
+  if(advData)return advData;
+  const imgs={},out={heads:imgs,names:null};
+  let raw=null;try{raw=JSON.parse(localStorage.getItem('dn-adv1')||'null')}catch(e){}
+  if(!raw&&NET.on){try{const d=await FB.getDoc(FB.doc(NET.db,'priv','aventure'));if(d.exists()){raw=d.data();try{localStorage.setItem('dn-adv1',JSON.stringify(raw))}catch(e){}}}catch(e){console.warn(e)}}
+  if(raw){out.names=raw.names;for(const k in raw.heads||{})imgs[k]=await loadImg(raw.heads[k])}
+  else{try{const r=await fetch('aventure/names.json');if(r.ok){out.names=await r.json();for(let i=1;i<=8;i++){const im=await loadImg('aventure/heads/h'+i+'.png');if(im)imgs['h'+i]=im}}}catch(e){}}
+  return advData=out;
+}
+function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv.js?v=1';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function openAdventure(){
+  audioInit();toast('Chargement…',1500);
+  try{await advScript();const d=await advLoad();
+    window.advExit=()=>{home()};
+    ADV.open({heads:d.heads,names:d.names||{},photos:SETS.photo.img.filter(i=>i&&i.width>8)})}
+  catch(e){console.warn(e);toast('Impossible de charger l\'aventure')}
+}
 function applyTX(){$('t-party').textContent=TX.party;$('t-tag').textContent=TX.tag;$('t-txt').textContent=TX.txt;$('t-adv').textContent=TX.adv}
 async function photoSources(){
   if(!window.FB_CONFIG)return srcs;
