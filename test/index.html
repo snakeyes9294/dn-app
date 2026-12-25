@@ -874,14 +874,15 @@ let advData=null;
 async function advLoad(){
   if(advData)return advData;
   const imgs={},out={heads:imgs,names:null,pn:{}};
-  let raw=null,raw2=null;try{raw=JSON.parse(localStorage.getItem('dn-adv2t')||'null');raw2=JSON.parse(localStorage.getItem('dn-adv2p')||'null')}catch(e){}
+  let raw=null,raw2=null;try{raw=JSON.parse(localStorage.getItem('dn-adv2t')||localStorage.getItem('dn-adv1')||'null');raw2=JSON.parse(localStorage.getItem('dn-adv2p')||'null')}catch(e){}
+  if(!NET.on){try{await netInit()}catch(e){console.warn(e)}}
   if(NET.on){try{const d=await FB.getDoc(FB.doc(NET.db,'priv','aventure'));if(d.exists()){raw=d.data();try{localStorage.setItem('dn-adv2t',JSON.stringify(raw))}catch(e){}}}catch(e){console.warn(e)}
     try{const d=await FB.getDoc(FB.doc(NET.db,'priv','aventure2'));if(d.exists()){raw2=d.data();try{localStorage.setItem('dn-adv2p',JSON.stringify(raw2))}catch(e){}}}catch(e){console.warn(e)}}
   if(raw){out.names=raw.names;for(const k in raw.heads||{})imgs[k]=await loadImg(raw.heads[k])}
   if(raw2){out.pn=raw2.pn||{};for(const k in raw2.heads||{})imgs[k]=await loadImg(raw2.heads[k])}
   return advData=out;
 }
-function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv2.js?v=1798231662';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv2.js?v=1798232337';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function openAdventure(){
   audioInit();toast('Chargement…',1500);
   try{await advScript();const d=await advLoad();
