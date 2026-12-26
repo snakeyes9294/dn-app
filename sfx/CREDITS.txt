@@ -1,0 +1,5 @@
+Bruitages : Kenney.nl (Impact Sounds, Interface Sounds, CC0) et OpenGameArt.org (packs CC0 :
+little-grunts, female-hurt-grunts-groans, 15-vocal-male, pond-pals-sfx-pack, boings, avalanche minigame,
+12-coin-sound-effects, squish-sounds, laser-sound-effects, electricity-game-sound-pack, 16-monster-growls,
+10-impactshield-blocks, power-up-sound-effects, gem-collect-sfx, new-thing-get, chimey-ui-sounds,
+level-complete-splash, classic-fanfare-lick, game-over-trumpet, basic-sound-effects).

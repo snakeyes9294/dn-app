@@ -1,0 +1,12 @@
+Musiques : OpenGameArt.org, morceaux publiés sous licence CC0 (domaine public).
+w1 : cozy-puzzle-stage-select, growing-village (Earl Beat), happy-vibes (ruskerdax)
+w2 : the-accordion-sample, gypselectric-guitar, the-accordion-sample-iv
+w3 : shopping-time, cool-city, bossa-town, funky-house (Of Far Different Nature)
+w4 : summertown, beach-stage, crystal-beach
+w5 : joyful-jungle, epic-at-the-jungle, desert-loop, short-kalimba-loop
+w6 : the-guitar-village, tango, a-sailors-chant
+w7 : mountain-stage, snowfest, snow-stage
+w8 : rhythm-factory, steampunk-music, machines
+boss : heavy-boss-battle-1, intense-boss-battle, boss-battle-theme (CleytonRX)
+final : the-final-mega-boss, boss-battle-2-symphonic-metal
+salon : exploring-town ; map : plains-stage, forest-stage
