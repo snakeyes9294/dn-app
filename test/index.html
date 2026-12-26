@@ -401,7 +401,7 @@ function hitTest(v,e){
 function ring(v,p){const d=document.createElement('div');d.className='ring';const sz=p.size*100*.85;d.style.cssText=`left:${p.cx*100}%;top:${p.cy*100}%;width:${sz}%;height:${sz}%`;v.el.appendChild(d);setTimeout(()=>d.remove(),550)}
 
 /* ---------- audio : musique lofi générée + bruitages ---------- */
-const AU={ctx:null,cfg:store.get('audio',{mus:60,sfx:80,mute:false}),track:null,tempo:74,target:74,step:0,next:0};
+const AU={ctx:null,cfg:store.get('audio',{mus:60,sfx:80,mute:false}),track:null,tempo:74,target:74,step:0,next:0};window.AU=AU;
 function audioInit(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
   try{AU.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -882,7 +882,7 @@ async function advLoad(){
   if(raw2){out.pn=raw2.pn||{};for(const k in raw2.heads||{})imgs[k]=await loadImg(raw2.heads[k])}
   return advData=out;
 }
-function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv2.js?v=1798320006';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.src='adv2.js?v=1798320957';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function openAdventure(){
   audioInit();toast('Chargement…',1500);
   try{await advScript();const d=await advLoad();
