@@ -882,7 +882,7 @@ async function advLoad(){
   if(raw2){out.pn=raw2.pn||{};for(const k in raw2.heads||{})imgs[k]=await loadImg(raw2.heads[k])}
   return advData=out;
 }
-function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.onload=ok;s.onerror=ko;fetch('ver.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'1798322806').catch(()=>'1798322806').then(v=>{s.src='adv2.js?v='+String(v).trim();document.head.appendChild(s)})})}
+function advScript(){return new Promise((ok,ko)=>{if(window.ADV)return ok();const s=document.createElement('script');s.onload=ok;s.onerror=ko;fetch('ver.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'1798395791').catch(()=>'1798395791').then(v=>{s.src='adv2.js?v='+String(v).trim();document.head.appendChild(s)})})}
 async function openAdventure(){
   audioInit();toast('Chargement…',1500);
   try{await advScript();const d=await advLoad();
